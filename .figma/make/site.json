@@ -1,0 +1,10 @@
+{
+  "description": "Helps brokerage teams manage import transactions, client records, and documents, review validation results, and monitor operational performance.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
