@@ -1258,3 +1258,17 @@ A running record of every prompt used on this project and what it changed.
 **What changed:**
 - Added `.cloudflare/` to `.gitignore`.
 - Initialized Git, committed the project, set `origin` to `https://github.com/crisiculusosea-create/prima_brok.git`, and pushed to `main`.
+
+
+## 27. Short GitHub repository description
+**Prompt:** "GIVE ME A SHORT DESCRIPTION for my repo"
+
+**What changed:** No code changes. Provided short GitHub About descriptions and topic tags.
+
+## 28. Add project info to README.md and add MIT License
+**Prompt:** "in my repo add infos in my readMe and mit licesnse"
+
+**What changed:**
+- Updated `README.md` with full project overview, live Cloudflare demo link, key modules, tech stack, directory structure, setup/build/deploy commands, and license reference.
+- Created `LICENSE` with the MIT License.
+- Committed and pushed `README.md`, `LICENSE`, and `prompts_docu/prompts_log.md` to `origin/main` on GitHub.
