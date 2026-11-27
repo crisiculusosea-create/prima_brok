@@ -1,0 +1,1201 @@
+{
+  "auditDate": "2026-11-27T02:20:40.448Z",
+  "browser": "Google Chrome (Headless via Playwright)",
+  "axeVersion": "4.14.1",
+  "pages": [
+    {
+      "id": "home",
+      "name": "Home & Quote Portal",
+      "url": "https://mydhl.express.dhl/ph/en/home.html#/getQuoteTab",
+      "status": 200,
+      "axeSummary": {
+        "violationsCount": 6,
+        "totalViolationNodes": 20,
+        "passesCount": 49,
+        "incompleteCount": 3
+      },
+      "violations": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "description": "Ensure an element's role supports its ARIA attributes",
+          "help": "Elements must only use supported ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag412",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "RGAAv4",
+            "RGAA-7.1.1"
+          ],
+          "nodesCount": 2,
+          "sampleNodes": [
+            {
+              "target": [
+                ".country"
+              ],
+              "html": "<div class=\"country v2-country\" aria-label=\"Country/Territory\" ng-click=\"locationSearchCtrl.resetSearch()\" ewf-click-descendant-class=\"country-clicked\" aria-expanded=\"false\">",
+              "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+            },
+            {
+              "target": [
+                ".top-nav__item.v2-top-nav__item[ewf-click-descendant-class=\"top-nav__item-clicked\"]:nth-child(3)"
+              ],
+              "html": "<td class=\"top-nav__item v2-top-nav__item ng-scope\" ng-if=\"topNavCtrl.isTranslationExist('navigation.top-nav_link_track')\" ewf-click-descendant-class=\"top-nav__item-clicked\" aria-e",
+              "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+            }
+          ]
+        },
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "help": "Elements must only use permitted ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag412",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "RGAAv4",
+            "RGAA-7.1.1"
+          ],
+          "nodesCount": 3,
+          "sampleNodes": [
+            {
+              "target": [
+                ".country"
+              ],
+              "html": "<div class=\"country v2-country\" aria-label=\"Country/Territory\" ng-click=\"locationSearchCtrl.resetSearch()\" ewf-click-descendant-class=\"country-clicked\" aria-expanded=\"false\">",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            },
+            {
+              "target": [
+                ".dhlicon-v2-search"
+              ],
+              "html": "<i class=\"dhlicon-v2-search page-search-icon\" ng-click=\"pageSearchFieldCtrl.expandSearchField()\" data-tracking=\"{'type':'topNavSearchOpen','title':{'en': 'Open search bar in top na",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"i\" elements with no valid role attribute."
+            },
+            {
+              "target": [
+                ".dhlicon-v2-close"
+              ],
+              "html": "<i class=\"dhlicon-v2-close\" aria-label=\"Close\"></i>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"i\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "nodesCount": 11,
+          "sampleNodes": [
+            {
+              "target": [
+                ".dhl-secondary-navigation-component_nav-button-cell[width=\"19.37608990505716%\"]:nth-child(1) > .dhl-secondary-navigation-component_navigation-button[target=\"_self\"] > span"
+              ],
+              "html": "<span>Get Quote</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.28 (foreground color: #007acc, background color: #f9f9f9, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                ".dhl-secondary-navigation-component_nav-button-cell[width=\"19.37608990505716%\"]:nth-child(2) > .dhl-secondary-navigation-component_navigation-button[target=\"_self\"] > span"
+              ],
+              "html": "<span>Delivery Services</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.28 (foreground color: #007acc, background color: #f9f9f9, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                ".dhl-secondary-navigation-component_nav-button-cell[width=\"19.37608990505716%\"]:nth-child(3) > .dhl-secondary-navigation-component_navigation-button[target=\"_self\"] > span"
+              ],
+              "html": "<span>Find a location</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.28 (foreground color: #007acc, background color: #f9f9f9, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "heading-order",
+          "impact": "moderate",
+          "description": "Ensure the order of headings is semantically correct",
+          "help": "Heading levels should only increase by one",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI",
+          "tags": [
+            "cat.semantics",
+            "best-practice"
+          ],
+          "nodesCount": 2,
+          "sampleNodes": [
+            {
+              "target": [
+                ".tagline-text.is-hidden:nth-child(3) > .v2-p > .v2-h3:nth-child(3)"
+              ],
+              "html": "<h3 class=\"v2-h3\"><span style=\"color: rgb(255,255,255);\">Servicing over 220 countries and territories</span></h3>",
+              "failureSummary": "Fix any of the following:\n  Heading order invalid"
+            },
+            {
+              "target": [
+                "h5"
+              ],
+              "html": "<h5 class=\"v2-h5\" style=\"margin-bottom: 20.0px;\">MyDHL+ makes it easier than ever to ship online, get quotes, schedule pickups, find locations, track shipments and more!</h5>",
+              "failureSummary": "Fix any of the following:\n  Heading order invalid"
+            }
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "description": "Ensure landmarks are unique",
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-unique?application=axeAPI",
+          "tags": [
+            "cat.semantics",
+            "best-practice"
+          ],
+          "nodesCount": 1,
+          "sampleNodes": [
+            {
+              "target": [
+                "nav"
+              ],
+              "html": "<nav class=\"top-bar v2-top-bar v2-header-bar\" aqa-id=\"eyebrowNav\">",
+              "failureSummary": "Fix any of the following:\n  The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "impact": "serious",
+          "description": "Ensure that lists are structured correctly",
+          "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/list?application=axeAPI",
+          "tags": [
+            "cat.structure",
+            "wcag2a",
+            "wcag131",
+            "EN-301-549",
+            "EN-9.1.3.1",
+            "RGAAv4",
+            "RGAA-9.3.1"
+          ],
+          "nodesCount": 1,
+          "sampleNodes": [
+            {
+              "target": [
+                ".top-nav_service"
+              ],
+              "html": "<ul class=\"top-nav top-nav_tiny v2-top-nav_tiny top-nav_service v2-top-nav_service\">",
+              "failureSummary": "Fix all of the following:\n  List element has direct children that are not allowed: div"
+            }
+          ]
+        }
+      ],
+      "manual": {
+        "lang": "en-PH",
+        "title": "Ship a parcel, shipping rates, tracking, courier pickup with DHL Express | Philippines",
+        "landmarks": {
+          "main": 1,
+          "nav": 4,
+          "header": 1,
+          "footer": 1
+        },
+        "h1Count": 5,
+        "headingCount": 25,
+        "headingsSample": [
+          {
+            "tag": "H1",
+            "text": ""
+          },
+          {
+            "tag": "H1",
+            "text": ""
+          },
+          {
+            "tag": "H3",
+            "text": "Welcome to"
+          },
+          {
+            "tag": "H1",
+            "text": "DHL Express"
+          },
+          {
+            "tag": "H3",
+            "text": "Fast, Door-to-Door, Courier Delivered"
+          },
+          {
+            "tag": "H3",
+            "text": "Welcome to"
+          },
+          {
+            "tag": "H1",
+            "text": "DHL Express"
+          },
+          {
+            "tag": "H3",
+            "text": "Over 50 years of international shipping expertise"
+          },
+          {
+            "tag": "H3",
+            "text": "Welcome to"
+          },
+          {
+            "tag": "H1",
+            "text": "DHL Express"
+          }
+        ],
+        "skipLink": false,
+        "smallTargetsCount": 27,
+        "smallTargetsSample": [
+          {
+            "tag": "A",
+            "text": "",
+            "w": 59,
+            "h": 16
+          },
+          {
+            "tag": "A",
+            "text": "",
+            "w": 52,
+            "h": 16
+          },
+          {
+            "tag": "A",
+            "text": "Create a Login and Ship",
+            "w": 174,
+            "h": 18
+          },
+          {
+            "tag": "A",
+            "text": "Open an Account",
+            "w": 124,
+            "h": 18
+          },
+          {
+            "tag": "A",
+            "text": "View Latest Updates",
+            "w": 147,
+            "h": 18
+          },
+          {
+            "tag": "A",
+            "text": "Learn About Delivery Management",
+            "w": 248,
+            "h": 18
+          },
+          {
+            "tag": "A",
+            "text": "Understanding Dangerous Goods",
+            "w": 240,
+            "h": 18
+          },
+          {
+            "tag": "A",
+            "text": "Learn About Optional Services",
+            "w": 217,
+            "h": 18
+          }
+        ],
+        "horizontalOverflowDesktop": false
+      },
+      "keyboard": {
+        "testedTabs": 14,
+        "noVisibleFocusCount": 1,
+        "sample": [
+          {
+            "tag": "A",
+            "text": "",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 122, 204)"
+          },
+          {
+            "tag": "A",
+            "text": "Help and Support",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Find a location",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Home",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Register",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px auto rgb(1, 1, 1)"
+          },
+          {
+            "tag": "A",
+            "text": "Login",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Get Quote",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px dotted rgb(107, 114, 128)"
+          },
+          {
+            "tag": "A",
+            "text": "Delivery Services",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(107, 114, 128)"
+          }
+        ]
+      },
+      "mobile": {
+        "scrollWidth": 528,
+        "innerWidth": 375,
+        "overflow": true
+      }
+    },
+    {
+      "id": "tracking",
+      "name": "Shipment Tracking",
+      "url": "https://mydhl.express.dhl/ph/en/tracking.html",
+      "error": "page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://mydhl.express.dhl/ph/en/tracking.html\nCall log:\n\u001b[2m  - navigating to \"https://mydhl.express.dhl/ph/en/tracking.html\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "id": "shipment",
+      "name": "Create a Shipment",
+      "url": "https://mydhl.express.dhl/ph/en/shipment.html#/#address-details",
+      "status": 200,
+      "axeSummary": {
+        "violationsCount": 6,
+        "totalViolationNodes": 22,
+        "passesCount": 50,
+        "incompleteCount": 2
+      },
+      "violations": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "description": "Ensure an element's role supports its ARIA attributes",
+          "help": "Elements must only use supported ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag412",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "RGAAv4",
+            "RGAA-7.1.1"
+          ],
+          "nodesCount": 11,
+          "sampleNodes": [
+            {
+              "target": [
+                ".country"
+              ],
+              "html": "<div class=\"country v2-country\" aria-label=\"Country/Territory\" ng-click=\"locationSearchCtrl.resetSearch()\" ewf-click-descendant-class=\"country-clicked\" aria-expanded=\"false\">",
+              "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+            },
+            {
+              "target": [
+                ".top-nav__item.v2-top-nav__item[ewf-click-descendant-class=\"top-nav__item-clicked\"]:nth-child(3)"
+              ],
+              "html": "<td class=\"top-nav__item v2-top-nav__item ng-scope\" ng-if=\"topNavCtrl.isTranslationExist('navigation.top-nav_link_track')\" ewf-click-descendant-class=\"top-nav__item-clicked\" aria-e",
+              "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+            },
+            {
+              "target": [
+                "input[aria-owns=\"typeahead-0FU-3265\"]"
+              ],
+              "html": "<input type=\"text\" class=\"input input_width_fu...\" name=\"companyName\" autocomplete=\"off\" ng-disabled=\"addressCtrl.attribut...\" ng-model=\"addressCtrl.attribut...\" ng-blur=\"addressCt",
+              "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+            }
+          ]
+        },
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "help": "Elements must only use permitted ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag412",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "RGAAv4",
+            "RGAA-7.1.1"
+          ],
+          "nodesCount": 2,
+          "sampleNodes": [
+            {
+              "target": [
+                ".country"
+              ],
+              "html": "<div class=\"country v2-country\" aria-label=\"Country/Territory\" ng-click=\"locationSearchCtrl.resetSearch()\" ewf-click-descendant-class=\"country-clicked\" aria-expanded=\"false\">",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            },
+            {
+              "target": [
+                ".dhlicon-v2-search"
+              ],
+              "html": "<i class=\"dhlicon-v2-search page-search-icon\" ng-click=\"pageSearchFieldCtrl.expandSearchField()\" data-tracking=\"{'type':'topNavSearchOpen','title':{'en': 'Open search bar in top na",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"i\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "nodesCount": 5,
+          "sampleNodes": [
+            {
+              "target": [
+                ".steppable-breadcrumbs__item:nth-child(2)"
+              ],
+              "html": "<li class=\"steppable-breadcrumbs__item\" ng-class=\"{'is-complete': shipmentBreadcrumbsCtrl.isPayComplete()}\">\n    \n        Pay\n    \n    \n</li>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.28 (foreground color: #a1a1a1, background color: #f1f1f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                ".steppable-breadcrumbs__item:nth-child(3)"
+              ],
+              "html": "<li class=\"steppable-breadcrumbs__item ng-scope\" ui-sref-active=\"{'is-current': shipmentBreadcrumbsCtrl.states.SHIPMENT_PRINT}\" ng-if=\"shipmentBreadcrumbsCtrl.isPrintBreadcrumbVisi",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.28 (foreground color: #a1a1a1, background color: #f1f1f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                ".column-100-3-c0 > .aem-Grid.aem-Grid--12.aem-Grid--default--12 > .dhl-text.text.parbase > .v2-p:nth-child(1)"
+              ],
+              "html": "<div class=\"v2-p\">CONTACT AND SUPPORT</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.68 (foreground color: #949494, background color: #f1f1f1, font size: 8.9pt (11.9px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "description": "Ensure every form element has a label",
+          "help": "Form elements must have labels",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI",
+          "tags": [
+            "cat.forms",
+            "wcag2a",
+            "wcag412",
+            "section508",
+            "section508.22.n",
+            "TTv5",
+            "TT5.c",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "ACT",
+            "RGAAv4",
+            "RGAA-11.1.1"
+          ],
+          "nodesCount": 2,
+          "sampleNodes": [
+            {
+              "target": [
+                "input[ng-model=\"postalCodeCtrl.model\"]"
+              ],
+              "html": "<input type=\"text\" class=\"input input_width_fu...\" autocomplete=\"off\" ng-class=\"{'fancy-form-input':...\" ng-model=\"postalCodeCtrl.model\" ng-change=\"postalCodeCtrl.onPos...\" ng-focu",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re"
+            },
+            {
+              "target": [
+                "input[name=\"city\"]"
+              ],
+              "html": "<input type=\"text\" class=\"input input_width_fu...\" name=\"city\" autocomplete=\"off\" ng-class=\"{'fancy-form-input':...\" ng-model=\"cityFieldCtrl.model\" ng-focus=\"cityFieldCtrl.onFocu..",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re"
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "impact": "serious",
+          "description": "Ensure that lists are structured correctly",
+          "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/list?application=axeAPI",
+          "tags": [
+            "cat.structure",
+            "wcag2a",
+            "wcag131",
+            "EN-301-549",
+            "EN-9.1.3.1",
+            "RGAAv4",
+            "RGAA-9.3.1"
+          ],
+          "nodesCount": 1,
+          "sampleNodes": [
+            {
+              "target": [
+                ".top-nav_service"
+              ],
+              "html": "<ul class=\"top-nav top-nav_tiny v2-top-nav_tiny top-nav_service v2-top-nav_service\">",
+              "failureSummary": "Fix all of the following:\n  List element has direct children that are not allowed: div"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+          "help": "Page should contain a level-one heading",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI",
+          "tags": [
+            "cat.semantics",
+            "best-practice"
+          ],
+          "nodesCount": 1,
+          "sampleNodes": [
+            {
+              "target": [
+                "html"
+              ],
+              "html": "<html lang=\"en-PH\">",
+              "failureSummary": "Fix all of the following:\n  Page must have a level-one heading"
+            }
+          ]
+        }
+      ],
+      "manual": {
+        "lang": "en-PH",
+        "title": "Create a Shipment | DHL Express Shipping Labels | MyDHL+",
+        "landmarks": {
+          "main": 1,
+          "nav": 2,
+          "header": 1,
+          "footer": 2
+        },
+        "h1Count": 2,
+        "headingCount": 15,
+        "headingsSample": [
+          {
+            "tag": "H1",
+            "text": ""
+          },
+          {
+            "tag": "H1",
+            "text": ""
+          },
+          {
+            "tag": "H3",
+            "text": "From"
+          },
+          {
+            "tag": "H3",
+            "text": "To"
+          },
+          {
+            "tag": "H2",
+            "text": "Consent to data collection and transfer"
+          },
+          {
+            "tag": "H2",
+            "text": "Consent to data collection and transfer"
+          },
+          {
+            "tag": "H3",
+            "text": "Manage Consent Preferences"
+          },
+          {
+            "tag": "H4",
+            "text": "Strictly Necessary Technologies"
+          },
+          {
+            "tag": "H4",
+            "text": "Performance Technologies"
+          },
+          {
+            "tag": "H4",
+            "text": "Functional Technologies"
+          }
+        ],
+        "skipLink": false,
+        "smallTargetsCount": 25,
+        "smallTargetsSample": [
+          {
+            "tag": "A",
+            "text": "",
+            "w": 59,
+            "h": 16
+          },
+          {
+            "tag": "A",
+            "text": "",
+            "w": 52,
+            "h": 16
+          },
+          {
+            "tag": "A",
+            "text": "Login Now",
+            "w": 65,
+            "h": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "",
+            "w": 13,
+            "h": 13
+          },
+          {
+            "tag": "INPUT",
+            "text": "residentialAddress",
+            "w": 13,
+            "h": 13
+          },
+          {
+            "tag": "INPUT",
+            "text": "",
+            "w": 13,
+            "h": 13
+          },
+          {
+            "tag": "INPUT",
+            "text": "residentialAddress",
+            "w": 13,
+            "h": 13
+          },
+          {
+            "tag": "A",
+            "text": "Help and Support",
+            "w": 93,
+            "h": 14
+          }
+        ],
+        "horizontalOverflowDesktop": false
+      },
+      "keyboard": {
+        "testedTabs": 14,
+        "noVisibleFocusCount": 2,
+        "sample": [
+          {
+            "tag": "A",
+            "text": "",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px dotted rgb(0, 122, 204)"
+          },
+          {
+            "tag": "A",
+            "text": "Help and Support",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Find a location",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Home",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Register",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px auto rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Login",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Cancel",
+            "hasOutline": false,
+            "hasShadow": false,
+            "outline": "3px none rgb(51, 51, 51)"
+          },
+          {
+            "tag": "A",
+            "text": "Login Now",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(34, 34, 34)"
+          }
+        ]
+      },
+      "mobile": {
+        "scrollWidth": 1000,
+        "innerWidth": 375,
+        "overflow": true
+      }
+    },
+    {
+      "id": "help",
+      "name": "Help & Support",
+      "url": "https://mydhl.express.dhl/ph/en/help-and-support.html",
+      "status": 200,
+      "axeSummary": {
+        "violationsCount": 7,
+        "totalViolationNodes": 14,
+        "passesCount": 48,
+        "incompleteCount": 1
+      },
+      "violations": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "description": "Ensure an element's role supports its ARIA attributes",
+          "help": "Elements must only use supported ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag412",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "RGAAv4",
+            "RGAA-7.1.1"
+          ],
+          "nodesCount": 2,
+          "sampleNodes": [
+            {
+              "target": [
+                ".country"
+              ],
+              "html": "<div class=\"country v2-country\" aria-label=\"Country/Territory\" ng-click=\"locationSearchCtrl.resetSearch()\" ewf-click-descendant-class=\"country-clicked\" aria-expanded=\"false\">",
+              "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+            },
+            {
+              "target": [
+                ".top-nav__item.v2-top-nav__item[ewf-click-descendant-class=\"top-nav__item-clicked\"]:nth-child(3)"
+              ],
+              "html": "<td class=\"top-nav__item v2-top-nav__item ng-scope\" ng-if=\"topNavCtrl.isTranslationExist('navigation.top-nav_link_track')\" ewf-click-descendant-class=\"top-nav__item-clicked\" aria-e",
+              "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+            }
+          ]
+        },
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "help": "Elements must only use permitted ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag412",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "RGAAv4",
+            "RGAA-7.1.1"
+          ],
+          "nodesCount": 2,
+          "sampleNodes": [
+            {
+              "target": [
+                ".country"
+              ],
+              "html": "<div class=\"country v2-country\" aria-label=\"Country/Territory\" ng-click=\"locationSearchCtrl.resetSearch()\" ewf-click-descendant-class=\"country-clicked\" aria-expanded=\"false\">",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            },
+            {
+              "target": [
+                ".dhlicon-v2-search"
+              ],
+              "html": "<i class=\"dhlicon-v2-search page-search-icon\" ng-click=\"pageSearchFieldCtrl.expandSearchField()\" data-tracking=\"{'type':'topNavSearchOpen','title':{'en': 'Open search bar in top na",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"i\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "help": "Certain ARIA roles must contain particular children",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-required-children?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag131",
+            "EN-301-549",
+            "EN-9.1.3.1",
+            "RGAAv4",
+            "RGAA-9.3.1"
+          ],
+          "nodesCount": 1,
+          "sampleNodes": [
+            {
+              "target": [
+                ".cmp-tabs-row"
+              ],
+              "html": "<tr class=\"cmp-tabs-row\" role=\"tablist\">",
+              "failureSummary": "Fix any of the following:\n  Element has children which are not allowed: td"
+            }
+          ]
+        },
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require parent roles are contained by them",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-required-parent?application=axeAPI",
+          "tags": [
+            "cat.aria",
+            "wcag2a",
+            "wcag131",
+            "EN-301-549",
+            "EN-9.1.3.1",
+            "RGAAv4",
+            "RGAA-9.3.1"
+          ],
+          "nodesCount": 4,
+          "sampleNodes": [
+            {
+              "target": [
+                "#tab-shipping_advice"
+              ],
+              "html": "<div id=\"tab-shipping_advice\" class=\"cmp-tabs__tab cmp-ta...\" data-cmp-hook-tabs=\"tab\" role=\"tab\" aria-controls=\"shipping_advice\" aria-selected=\"true\" data-tracking=\"{\"type\":\"dhlTa",
+              "failureSummary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": [
+                "#tab-customs_clearance_advice"
+              ],
+              "html": "<div id=\"tab-customs_clearanc...\" class=\"cmp-tabs__tab\" data-cmp-hook-tabs=\"tab\" role=\"tab\" aria-controls=\"customs_clearance_ad...\" aria-selected=\"false\" data-tracking=\"{\"type\":\"dh",
+              "failureSummary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": [
+                "#tab-faqs"
+              ],
+              "html": "<div id=\"tab-faqs\" class=\"cmp-tabs__tab\" data-cmp-hook-tabs=\"tab\" role=\"tab\" aria-controls=\"faqs\" aria-selected=\"false\" data-tracking=\"{\"type\":\"dhlTab\",\"title\":{\"en\":\"\"}}\" ng-class",
+              "failureSummary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "nodesCount": 3,
+          "sampleNodes": [
+            {
+              "target": [
+                ".column-100-3-c0.parsys_column > .aem-Grid.aem-Grid--12.aem-Grid--default--12 > .dhl-text.text.parbase > .v2-p:nth-child(1)"
+              ],
+              "html": "<div class=\"v2-p\">CONTACT AND SUPPORT</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.03 (foreground color: #949494, background color: #ffffff, font size: 8.9pt (11.9px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                ".column-100-3-c1.parsys_column > .aem-Grid.aem-Grid--12.aem-Grid--default--12 > .dhl-text.text.parbase > .v2-p:nth-child(1)"
+              ],
+              "html": "<div class=\"v2-p\">LEGAL</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.03 (foreground color: #949494, background color: #ffffff, font size: 8.9pt (11.9px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                ".column-100-3-c2.parsys_column > .aem-Grid.aem-Grid--12.aem-Grid--default--12 > .dhl-text.text.parbase > .v2-p:nth-child(1)"
+              ],
+              "html": "<div class=\"v2-p\">ALERTS</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.03 (foreground color: #949494, background color: #ffffff, font size: 8.9pt (11.9px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "impact": "serious",
+          "description": "Ensure that lists are structured correctly",
+          "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/list?application=axeAPI",
+          "tags": [
+            "cat.structure",
+            "wcag2a",
+            "wcag131",
+            "EN-301-549",
+            "EN-9.1.3.1",
+            "RGAAv4",
+            "RGAA-9.3.1"
+          ],
+          "nodesCount": 1,
+          "sampleNodes": [
+            {
+              "target": [
+                ".top-nav_service"
+              ],
+              "html": "<ul class=\"top-nav top-nav_tiny v2-top-nav_tiny top-nav_service v2-top-nav_service\">",
+              "failureSummary": "Fix all of the following:\n  List element has direct children that are not allowed: div"
+            }
+          ]
+        },
+        {
+          "id": "role-img-alt",
+          "impact": "serious",
+          "description": "Ensure [role=\"img\"] and [role=\"image\"] elements have alternative text",
+          "help": "[role=\"img\"] and [role=\"image\"] elements must have alternative text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/role-img-alt?application=axeAPI",
+          "tags": [
+            "cat.text-alternatives",
+            "wcag2a",
+            "wcag111",
+            "section508",
+            "section508.22.a",
+            "TTv5",
+            "TT7.a",
+            "EN-301-549",
+            "EN-9.1.1.1",
+            "ACT",
+            "RGAAv4",
+            "RGAA-1.1.1"
+          ],
+          "nodesCount": 1,
+          "sampleNodes": [
+            {
+              "target": [
+                ".area__background"
+              ],
+              "html": "<div class=\"area__background\" role=\"img\">\n</div>",
+              "failureSummary": "Fix any of the following:\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title a"
+            }
+          ]
+        }
+      ],
+      "manual": {
+        "lang": "en-PH",
+        "title": "Help, support, FAQs, shipping advice and contact DHL Express in MyDHL+",
+        "landmarks": {
+          "main": 1,
+          "nav": 2,
+          "header": 1,
+          "footer": 1
+        },
+        "h1Count": 3,
+        "headingCount": 22,
+        "headingsSample": [
+          {
+            "tag": "H1",
+            "text": ""
+          },
+          {
+            "tag": "H1",
+            "text": ""
+          },
+          {
+            "tag": "H1",
+            "text": "Help and Support"
+          },
+          {
+            "tag": "H3",
+            "text": "My VIP Care and Support Center"
+          },
+          {
+            "tag": "H5",
+            "text": "How Can We Help?"
+          },
+          {
+            "tag": "H5",
+            "text": "Complaint? Compliment?"
+          },
+          {
+            "tag": "H5",
+            "text": "Track with WhatsApp"
+          },
+          {
+            "tag": "H5",
+            "text": "Customer Service"
+          },
+          {
+            "tag": "H4",
+            "text": "(02) 88117000 (Manila)"
+          },
+          {
+            "tag": "H4",
+            "text": "032 341 7400 (Visayas and Mindanao)"
+          }
+        ],
+        "skipLink": false,
+        "smallTargetsCount": 20,
+        "smallTargetsSample": [
+          {
+            "tag": "A",
+            "text": "",
+            "w": 59,
+            "h": 16
+          },
+          {
+            "tag": "A",
+            "text": "",
+            "w": 52,
+            "h": 16
+          },
+          {
+            "tag": "A",
+            "text": "Help and Support",
+            "w": 93,
+            "h": 14
+          },
+          {
+            "tag": "A",
+            "text": "FAQs",
+            "w": 30,
+            "h": 14
+          },
+          {
+            "tag": "A",
+            "text": "Contact Us",
+            "w": 59,
+            "h": 14
+          },
+          {
+            "tag": "A",
+            "text": "Find a location",
+            "w": 77,
+            "h": 14
+          },
+          {
+            "tag": "A",
+            "text": "Terms and Conditions",
+            "w": 115,
+            "h": 14
+          },
+          {
+            "tag": "A",
+            "text": "Money-Back Guarantee",
+            "w": 126,
+            "h": 14
+          }
+        ],
+        "horizontalOverflowDesktop": false
+      },
+      "keyboard": {
+        "testedTabs": 14,
+        "noVisibleFocusCount": 1,
+        "sample": [
+          {
+            "tag": "A",
+            "text": "",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 122, 204)"
+          },
+          {
+            "tag": "A",
+            "text": "Help and Support",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Find a location",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "2px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Home",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Register",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px auto rgb(0, 0, 0)"
+          },
+          {
+            "tag": "A",
+            "text": "Login",
+            "hasOutline": true,
+            "hasShadow": false,
+            "outline": "3px dotted rgb(0, 0, 0)"
+          },
+          {
+            "tag": "DIV",
+            "text": "What Can I Ship?\nView guidelines and res",
+            "hasOutline": false,
+            "hasShadow": false,
+            "outline": "3px none rgb(51, 51, 51)"
+          },
+          {
+            "tag": "A",
+            "text": "What Can I Ship?\nView guidelines and res",
+            "hasOutline": true,
+            "hasShadow": true,
+            "outline": "2px dotted rgba(0, 0, 0, 0)"
+          }
+        ]
+      },
+      "mobile": {
+        "scrollWidth": 375,
+        "innerWidth": 375,
+        "overflow": false
+      }
+    }
+  ]
+}
