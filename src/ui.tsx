@@ -4,6 +4,7 @@ import {
   Inbox, Lock, MinusCircle, Search, SlidersHorizontal, UploadCloud, X, XCircle,
 } from 'lucide-react'
 import { DOC_TYPES, useApp } from './store'
+import { putStoredFile } from './fileStore'
 
 export const cx = (...a: (string | false | undefined | null)[]) => a.filter(Boolean).join(' ')
 
@@ -21,10 +22,10 @@ const ICONS: Record<string, typeof CheckCircle2> = {
   green: CheckCircle2, amber: AlertTriangle, red: XCircle, blue: Clock, gray: CircleDashed, dark: Lock, outline: Inbox,
 }
 const MAP: Record<string, string> = {
-  Validated: 'green', Approved: 'green', Passed: 'green', Active: 'green',
-  Incomplete: 'amber', 'Needs Review': 'amber', 'Correction Requested': 'amber', Medium: 'amber',
-  Failed: 'red', Rejected: 'red', Missing: 'red', High: 'red',
-  'Under Review': 'blue', Submitted: 'blue',
+  Validated: 'green', Approved: 'green', Passed: 'green', Active: 'green', Completed: 'green',
+  Incomplete: 'amber', 'Needs Review': 'amber', 'Correction Requested': 'amber', Medium: 'amber', 'For Client Compliance': 'amber',
+  Failed: 'red', Rejected: 'red', Missing: 'red', High: 'red', Cancelled: 'red',
+  'Under Review': 'blue', Submitted: 'blue', Processing: 'blue', 'Request Submitted': 'blue',
   Draft: 'gray', 'Not Checked': 'gray', Inactive: 'gray', Low: 'gray',
   Closed: 'dark', 'Document Collection': 'outline',
 }
@@ -383,7 +384,7 @@ export const MenuItem = ({ onClick, children, danger }: { onClick: () => void; c
 
 /* ---------- Upload: three clear steps + visible progress and confirmation (Doherty Threshold) ---------- */
 export function UploadPanel({ txnId, type, lockType, onDone, compact, onlyActive }: { txnId?: string; type?: string; lockType?: boolean; onDone?: () => void; compact?: boolean; onlyActive?: boolean }) {
-  const { txns, upload, toast, clientName } = useApp()
+  const { txns, upload, toast, clientName, reqsFor } = useApp()
   const [tx, setTx] = useState(txnId ?? '')
   const [dt, setDt] = useState(type ?? '')
   const [files, setFiles] = useState<File[]>([])
@@ -393,31 +394,51 @@ export function UploadPanel({ txnId, type, lockType, onDone, compact, onlyActive
   const [err, setErr] = useState<{ tx?: string; dt?: string; f?: string }>({})
   const input = useRef<HTMLInputElement>(null)
   const OK = /\.(pdf|png|jpe?g|tiff?|xlsx?|docx?)$/i
+  const MAX_BYTES = 25 * 1024 * 1024
+
+  const selectedTxn = txns.find((t) => t.id === tx)
+  const docOptions = selectedTxn ? reqsFor(selectedTxn.service).map((r) => r.type) : DOC_TYPES
+
   const add = (list: FileList | null) => {
     if (!list) return
     const arr = [...list]
-    const bad = arr.filter((f) => !OK.test(f.name))
-    if (bad.length) toast(`${bad[0].name} is not a supported file type`, 'bad')
-    setFiles((p) => [...p, ...arr.filter((f) => OK.test(f.name))])
+    const badExt = arr.filter((f) => !OK.test(f.name))
+    const tooBig = arr.filter((f) => OK.test(f.name) && f.size > MAX_BYTES)
+    if (badExt.length) toast(`${badExt[0].name} is not a supported file type`, 'bad')
+    if (tooBig.length) toast(`${tooBig[0].name} exceeds the 25 MB maximum file size`, 'bad')
+    const valid = arr.filter((f) => OK.test(f.name) && f.size <= MAX_BYTES)
+    setFiles((p) => [...p, ...valid])
     setErr((e) => ({ ...e, f: undefined })); setDone(null)
   }
-  const submit = () => {
+
+  const submit = async () => {
     const e = { tx: tx ? undefined : 'Select a transaction', dt: dt ? undefined : 'Select a document type', f: files.length ? undefined : 'Add at least one file' }
     setErr(e)
     if (e.tx || e.dt || e.f) return
-    setProg(0); setDone(null)
-    const iv = setInterval(() => setProg((p) => Math.min(100, (p ?? 0) + 20)), 160)
-    setTimeout(() => {
-      clearInterval(iv)
-      // one file fills the selected slot; extra files go to Supporting Documents
-      files.forEach((f, i) => upload(tx, i === 0 ? dt : 'Supporting Documents', f.name))
-      const msg = `${files.length} file${files.length > 1 ? 's' : ''} uploaded to ${tx}`
-      toast(msg); setDone(msg)
-      setFiles([]); setProg(null)
-      onDone?.()
-    }, 900)
+    setProg(10); setDone(null)
+    const iv = setInterval(() => setProg((p) => Math.min(90, (p ?? 10) + 20)), 140)
+    const stored = await Promise.all(
+      files.map(async (f, i) => {
+        const slot = i === 0 ? dt : 'Supporting Documents'
+        const storageKey = `${tx}_${slot.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}_${i}`
+        await putStoredFile(storageKey, f)
+        return { f, slot, storageKey, sizeKb: Math.max(1, Math.round(f.size / 1024)) }
+      })
+    )
+    clearInterval(iv)
+    setProg(100)
+    let lastRes = { validation: 'Passed', completeness: 'Incomplete', missingCount: 0 }
+    stored.forEach((item) => {
+      lastRes = upload(tx, item.slot, item.f.name, { sizeKb: item.sizeKb, mimeType: item.f.type, storageKey: item.storageKey })
+    })
+    const msg = `${files.length} file${files.length > 1 ? 's' : ''} uploaded to ${tx} · Automated check: ${lastRes.completeness === 'Complete' ? 'Complete (forwarded for review)' : `${lastRes.missingCount} required doc(s) remaining`}`
+    toast(msg)
+    setDone(msg)
+    setFiles([]); setProg(null)
+    onDone?.()
   }
-  const list = txns.filter((t) => !onlyActive || t.status !== 'Closed')
+
+  const list = txns.filter((t) => !onlyActive || (t.status !== 'Closed' && t.status !== 'Completed'))
   const Step = ({ n, children }: { n: number; children: ReactNode }) => (
     <span className="mb-1.5 flex items-center gap-2 text-[12.5px] font-semibold text-fg"><span className="grid size-5 place-items-center rounded-full bg-ink text-[11px] text-white">{n}</span>{children}</span>
   )
@@ -426,12 +447,12 @@ export function UploadPanel({ txnId, type, lockType, onDone, compact, onlyActive
       <div className="space-y-4">
         <div><Step n={1}>Choose transaction</Step>
           <Field label="Transaction" required error={err.tx} className="[&>span:first-child]:sr-only">
-            <Select value={tx} onChange={(v) => { setTx(v); setErr((e) => ({ ...e, tx: undefined })) }} disabled={!!txnId} placeholder="Select transaction" options={list.map((t) => ({ v: t.id, l: `${t.id} · ${clientName(t.clientId)}` }))} />
+            <Select value={tx} onChange={(v) => { setTx(v); if (!lockType) setDt(''); setErr((e) => ({ ...e, tx: undefined })) }} disabled={!!txnId} placeholder="Select transaction" options={list.map((t) => ({ v: t.id, l: `${t.id} · ${t.service} (${clientName(t.clientId)})` }))} />
           </Field>
         </div>
         <div><Step n={2}>Choose document type</Step>
           <Field label="Document type" required error={err.dt} className="[&>span:first-child]:sr-only">
-            <Select value={dt} onChange={(v) => { setDt(v); setErr((e) => ({ ...e, dt: undefined })) }} disabled={lockType} placeholder="Select document type" options={DOC_TYPES} />
+            <Select value={dt} onChange={(v) => { setDt(v); setErr((e) => ({ ...e, dt: undefined })) }} disabled={lockType} placeholder="Select document type" options={docOptions} />
           </Field>
         </div>
       </div>

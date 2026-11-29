@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Download, Eye, MoreHorizontal, RefreshCw, UploadCloud } from 'lucide-react'
-import { DOC_TYPES, Doc, TODAY, dayAdd, fmtDT, useApp } from '../store'
-import { Badge, Btn, Cell2, Empty, Field, FilterBar, Menu, MenuItem, Modal, PageHeader, Pager, Panel, SearchBox, Segmented, Select, Table, Td, Th, Tr, UploadPanel, usePaging, useSort } from '../ui'
+import { DOC_TYPES, Doc, TODAY, dayAdd, fieldsFor, fmtDT, useApp } from '../store'
+import { Badge, Btn, Empty, Field, FilterBar, Menu, MenuItem, Modal, PageHeader, Pager, Panel, SearchBox, Segmented, Select, Table, Td, Th, Tr, UploadPanel, usePaging, useSort } from '../ui'
 import { DocViewer } from '../viewer'
+import { downloadDocFile } from '../fileStore'
 
 export default function Documents() {
   const { docs, txns, clientName, go, toast } = useApp()
@@ -90,7 +91,7 @@ export default function Documents() {
                     <Menu trigger={<Btn size="sm" variant="ghost" aria-label={`More actions for ${d.name}`}><MoreHorizontal className="size-4" aria-hidden="true" /></Btn>}>
                       {(close) => (
                         <>
-                          <MenuItem onClick={() => { close(); toast('Downloading ' + d.name) }}><Download className="size-4" />Download file</MenuItem>
+                          <MenuItem onClick={async () => { close(); const real = await downloadDocFile(d, fieldsFor(d, cl(d))); toast(real ? `Downloading ${d.name}` : `Exported record for ${d.name}`) }}><Download className="size-4" />Download file</MenuItem>
                           <MenuItem onClick={() => { close(); setRepl(d) }}><RefreshCw className="size-4" />Replace document</MenuItem>
                         </>
                       )}

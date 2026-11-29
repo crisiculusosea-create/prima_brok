@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { AppProvider, useApp, USER } from './store'
-import { AlertTriangle, Bell, BarChart3, Building2, CheckCircle2, CheckSquare, ChevronRight, FileCheck2, FolderOpen, Info, LayoutGrid, LogOut, Menu as MenuIcon, Settings as Cog, ShieldCheck, Truck, User, X } from 'lucide-react'
-import { Menu, MenuItem, cx } from './ui'
+import { useEffect, useState } from 'react'
+import { AppProvider, useApp } from './store'
+import { AlertTriangle, Bell, BarChart3, Building2, CheckCircle2, CheckSquare, ChevronRight, FileCheck2, FolderOpen, History, Info, LayoutGrid, LogOut, Menu as MenuIcon, Settings as Cog, ShieldCheck, Truck, User, X } from 'lucide-react'
+import { Menu, MenuItem, Select, cx } from './ui'
 import Overview from './pages/Overview'
 import Transactions from './pages/Transactions'
 import TransactionDetail from './pages/TransactionDetail'
@@ -11,6 +11,8 @@ import Validation from './pages/Validation'
 import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import Landing from './pages/Landing'
+import Auth from './pages/Auth'
+import ClientPortal from './portal/ClientPortal'
 
 const NAV = [
   { group: 'Workspace', items: [
@@ -21,13 +23,17 @@ const NAV = [
     { id: 'validation', label: 'Document Validation', icon: ShieldCheck },
     { id: 'reports', label: 'Reports & Monitoring', icon: BarChart3 },
   ] },
-  { group: 'System', items: [{ id: 'settings', label: 'Settings', icon: Cog }] },
+  { group: 'System', items: [
+    { id: 'audit', label: 'Audit Trail', icon: History, adminOnly: true },
+    { id: 'settings', label: 'Settings', icon: Cog },
+  ] },
 ]
 const TITLES: Record<string, string> = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.id, i.label])))
 
 function Sidebar({ onNav }: { onNav?: () => void }) {
-  const { route, go, docs } = useApp()
+  const { route, go, docs, currentUser } = useApp()
   const pending = docs.filter((d) => d.review === 'Submitted' || d.review === 'Needs Review').length
+  const isAdmin = currentUser?.role === 'admin'
   return (
     <nav className="flex h-full w-[240px] flex-col bg-ink text-white" aria-label="Primary">
       <div className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4">
@@ -39,7 +45,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
           <div key={g.group} className="mb-5">
             <div className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{g.group}</div>
             <ul>
-              {g.items.map((i) => {
+              {g.items.filter((i) => !('adminOnly' in i && i.adminOnly) || isAdmin).map((i) => {
                 const active = route.page === i.id || (i.id === 'transactions' && route.page === 'transaction') || (i.id === 'clients' && route.page === 'client')
                 return (
                   <li key={i.id}>
@@ -57,20 +63,25 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
           </div>
         ))}
       </div>
-      <div className="border-t border-white/10 px-5 py-3 text-[11px] leading-4 text-neutral-400">Prima Brokerage and Int'l Cargo Services, OPC<br />Internal use only</div>
+      <div className="border-t border-white/10 px-5 py-3 text-[11px] leading-4 text-neutral-400">
+        Prima Brokerage and Int'l Cargo Services, OPC<br />
+        Role: <span className="text-gold font-semibold uppercase">{currentUser?.role ?? 'admin'}</span>
+      </div>
     </nav>
   )
 }
 
-function Header({ onMenu, onExit }: { onMenu: () => void; onExit: () => void }) {
-  const { route, go, docs, txns } = useApp()
+function Header({ onMenu }: { onMenu: () => void }) {
+  const { route, go, currentUser, visibleNotifications, markNotifRead, markAllNotifsRead, switchDemoUser, users, logout } = useApp()
   const crumbs: { l: string; to?: () => void }[] = [{ l: 'Prima', to: () => go('overview') }]
   const base = route.page === 'transaction' ? 'transactions' : route.page === 'client' ? 'clients' : route.page
   crumbs.push({ l: TITLES[base] ?? 'Overview', to: route.id ? () => go(base) : undefined })
   if (route.page === 'transaction' && route.id) crumbs.push({ l: route.id })
   if (route.page === 'client' && route.id) crumbs.push({ l: route.id })
   if (route.page === 'validation' && route.id) crumbs.push({ l: 'Review' })
-  const alerts = docs.filter((d) => d.validation === 'Failed').slice(0, 5)
+  const unread = visibleNotifications.filter((n) => !n.read)
+  const initials = (currentUser?.name || 'RP').split(' ').map((w) => w[0]).join('').slice(0, 2)
+
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-panel px-4 lg:px-8">
       <button type="button" className="grid size-9 place-items-center rounded-md hover:bg-soft lg:hidden" aria-label="Open navigation menu" onClick={onMenu}><MenuIcon className="size-5" /></button>
@@ -85,28 +96,46 @@ function Header({ onMenu, onExit }: { onMenu: () => void; onExit: () => void }) 
         </ol>
       </nav>
       <div className="ml-auto flex items-center gap-2">
-        <span className="hidden text-[12.5px] text-mute md:block">Thursday, <span className="font-medium text-fg">May 14, 2026</span></span>
-        <span className="mx-1 hidden h-5 w-px bg-line md:block" aria-hidden="true" />
-        <Menu trigger={<button type="button" className="relative grid size-9 place-items-center rounded-md hover:bg-soft" aria-label={`Notifications, ${alerts.length} failed validations`}><Bell className="size-[18px]" aria-hidden="true" />{alerts.length > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-bad px-1 text-[10px] font-semibold leading-4 text-white" aria-hidden="true">{alerts.length}</span>}</button>}>
+        <Select
+          aria-label="Switch evaluation role"
+          className="!hidden !h-8 !w-52 !text-[12px] md:!block"
+          value={currentUser?.id ?? ''}
+          onChange={(uid) => switchDemoUser(uid)}
+          options={users.filter((u) => ['U-ADMIN', 'U-EMP1', 'U-EMP2', 'U-CLI-1', 'U-CLI-2', 'U-CLI-5'].includes(u.id) || u.id === currentUser?.id).map((u) => ({
+            v: u.id,
+            l: `Role: ${u.role.toUpperCase()} · ${u.name}`,
+          }))}
+        />
+        <span className="hidden text-[12.5px] text-mute xl:block">Thu, <span className="font-medium text-fg">May 14, 2026</span></span>
+        <span className="mx-1 hidden h-5 w-px bg-line xl:block" aria-hidden="true" />
+        <Menu trigger={<button type="button" className="relative grid size-9 place-items-center rounded-md hover:bg-soft" aria-label={`Notifications, ${unread.length} unread`}><Bell className="size-[18px]" aria-hidden="true" />{unread.length > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-bad px-1 text-[10px] font-semibold leading-4 text-white" aria-hidden="true">{unread.length}</span>}</button>}>
           {(close) => (
             <div className="w-80">
-              <div className="border-b border-line px-3 py-2.5 text-[12.5px] font-semibold">Failed validations</div>
-              {alerts.length === 0 && <div className="px-3 py-4 text-mute">No new alerts.</div>}
-              {alerts.map((d) => (
-                <button key={d.id} type="button" onClick={() => { go('validation', d.id); close() }} className="flex w-full items-start gap-2 px-3 py-2.5 text-left hover:bg-soft">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-bad" aria-hidden="true" />
-                  <span><span className="block text-[13px] font-medium">{d.type}</span><span className="block text-[12px] text-mute">{d.txnId} · {txns.find((t) => t.id === d.txnId)?.staff}</span></span>
-                </button>
-              ))}
+              <div className="flex items-center justify-between border-b border-line px-3 py-2.5 text-[12.5px] font-semibold">
+                <span>Notifications ({unread.length})</span>
+                {unread.length > 0 && <button type="button" onClick={markAllNotifsRead} className="text-[11.5px] font-medium text-gold-dark hover:underline">Mark all read</button>}
+              </div>
+              <div className="max-h-80 overflow-y-auto divide-y divide-line">
+                {visibleNotifications.length === 0 && <div className="px-3 py-4 text-mute">No notifications.</div>}
+                {visibleNotifications.slice(0, 8).map((n) => (
+                  <button key={n.id} type="button" onClick={() => { markNotifRead(n.id); if (n.txnId) go('transaction', n.txnId); close() }} className={cx('flex w-full items-start gap-2 px-3 py-2.5 text-left hover:bg-soft', !n.read && 'bg-gold/5')}>
+                    <AlertTriangle className={cx('mt-0.5 size-4 shrink-0', n.kind === 'deficiency' ? 'text-bad' : 'text-gold-dark')} aria-hidden="true" />
+                    <span>
+                      <span className="block text-[12.5px] font-semibold">{n.title}</span>
+                      <span className="block text-[11.5px] text-mute line-clamp-2">{n.message}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </Menu>
-        <Menu trigger={<button type="button" className="flex items-center gap-2 rounded-md py-1 pl-1 pr-2 hover:bg-soft" aria-label="Account menu"><span className="grid size-8 place-items-center rounded-full bg-ink text-[11px] font-semibold text-gold">RP</span><span className="hidden text-left leading-tight sm:block"><span className="block text-[12.5px] font-semibold">Ramon Prieto</span><span className="block text-[11px] text-mute">{USER}</span></span></button>}>
+        <Menu trigger={<button type="button" className="flex items-center gap-2 rounded-md py-1 pl-1 pr-2 hover:bg-soft" aria-label="Account menu"><span className="grid size-8 place-items-center rounded-full bg-ink text-[11px] font-semibold text-gold">{initials}</span><span className="hidden text-left leading-tight sm:block"><span className="block text-[12.5px] font-semibold">{currentUser?.name}</span><span className="block text-[11px] text-mute">{currentUser?.title}</span></span></button>}>
           {(close) => (<>
             <MenuItem onClick={() => { go('settings', 'profile'); close() }}><User className="size-4" />Profile</MenuItem>
             <MenuItem onClick={() => { go('settings', 'prefs'); close() }}><CheckSquare className="size-4" />Preferences</MenuItem>
             <div className="my-1 border-t border-line" />
-            <MenuItem danger onClick={() => { close(); onExit() }}><LogOut className="size-4" />Sign out</MenuItem>
+            <MenuItem danger onClick={() => { close(); logout() }}><LogOut className="size-4" />Sign out</MenuItem>
           </>)}
         </Menu>
       </div>
@@ -114,10 +143,14 @@ function Header({ onMenu, onExit }: { onMenu: () => void; onExit: () => void }) 
   )
 }
 
-function Shell({ onExit }: { onExit: () => void }) {
-  const { route, toasts } = useApp()
+function InternalShell() {
+  const { route, toasts, currentUser } = useApp()
   const [open, setOpen] = useState(false)
   const P = route.page
+
+  // Route guard: if somehow switched to client role, render ClientPortal cleanly
+  if (currentUser?.role === 'client') return <ClientPortal />
+
   return (
     <div className="min-h-screen bg-canvas">
       <a href="#main" className="sr-only z-[70] rounded-md bg-ink px-4 py-2 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to main content</a>
@@ -128,7 +161,7 @@ function Shell({ onExit }: { onExit: () => void }) {
         </div>
       )}
       <div className="lg:pl-[240px]">
-        <Header onMenu={() => setOpen(true)} onExit={onExit} />
+        <Header onMenu={() => setOpen(true)} />
         <main id="main" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 py-7 focus:outline-none lg:px-8">
           {P === 'overview' && <Overview />}
           {P === 'transactions' && <Transactions />}
@@ -138,6 +171,7 @@ function Shell({ onExit }: { onExit: () => void }) {
           {P === 'documents' && <Documents />}
           {P === 'validation' && <Validation />}
           {P === 'reports' && <Reports />}
+          {P === 'audit' && <Settings forcedSection="audit" />}
           {P === 'settings' && <Settings />}
         </main>
       </div>
@@ -154,9 +188,53 @@ function Shell({ onExit }: { onExit: () => void }) {
     </div>
   )
 }
+
 export default function App() {
-  const [entered, setEntered] = useState(() => sessionStorage.getItem('prima-entered') === '1')
-  const set = (v: boolean) => { sessionStorage.setItem('prima-entered', v ? '1' : '0'); setEntered(v); window.scrollTo(0, 0) }
-  if (!entered) return <Landing onEnter={() => set(true)} />
-  return <AppProvider><Shell onExit={() => set(false)} /></AppProvider>
+  const [screen, setScreen] = useState<'landing' | 'auth' | 'app'>(() => (sessionStorage.getItem('prima-entered') === '1' ? 'app' : 'landing'))
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+
+  const enterApp = () => {
+    sessionStorage.setItem('prima-entered', '1')
+    setScreen('app')
+    window.scrollTo(0, 0)
+  }
+
+  return (
+    <AppProvider
+      onExit={() => {
+        sessionStorage.setItem('prima-entered', '0')
+        setScreen('auth')
+        setAuthMode('login')
+      }}
+    >
+      {screen === 'landing' && (
+        <Landing
+          onEnter={() => {
+            setAuthMode('login')
+            setScreen('auth')
+            window.scrollTo(0, 0)
+          }}
+        />
+      )}
+      {screen === 'auth' && (
+        <Auth
+          initialMode={authMode}
+          onBack={() => {
+            setScreen('landing')
+            window.scrollTo(0, 0)
+          }}
+        />
+      )}
+      {screen === 'auth' ? <AuthWatcher onAuthenticated={enterApp} /> : null}
+      {screen === 'app' && <InternalShell />}
+    </AppProvider>
+  )
+}
+
+function AuthWatcher({ onAuthenticated }: { onAuthenticated: () => void }) {
+  const { acts } = useApp()
+  useEffect(() => {
+    if (sessionStorage.getItem('prima-entered') === '1') onAuthenticated()
+  }, [acts, onAuthenticated])
+  return null
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Pencil, Plus } from 'lucide-react'
-import { Client, fmtD, progressOf, useApp } from '../store'
+import { Client, fmtD, requiredDoneOf, requiredTotalOf, useApp } from '../store'
 import { Badge, Btn, Cell2, Dl, Empty, Field, FilterBar, FormSection, Modal, PageHeader, Pager, Panel, Progress, SearchBox, Segmented, Select, Table, Td, Th, Tr, inputCls, stop, usePaging, useSort } from '../ui'
 
 function ClientForm({ client, onClose }: { client?: Client; onClose: () => void }) {
@@ -107,19 +107,19 @@ export function Clients() {
 }
 
 export function ClientDetail({ id }: { id: string }) {
-  const { clients, txns, docs, go } = useApp()
+  const { clients, txns, docs, reqsByService, go } = useApp()
   const [edit, setEdit] = useState(false)
   const c = clients.find((x) => x.id === id)
   if (!c) return <p>Client not found.</p>
   const mine = txns.filter((t) => t.clientId === id)
-  const open = mine.filter((t) => t.status !== 'Closed')
-  const hist = mine.filter((t) => t.status === 'Closed')
+  const open = mine.filter((t) => t.status !== 'Closed' && t.status !== 'Completed')
+  const hist = mine.filter((t) => t.status === 'Closed' || t.status === 'Completed')
   const T = ({ rows, empty }: { rows: typeof mine; empty: string }) => (
     <Table>
-      <thead><tr><Th>Transaction ID</Th><Th>Type</Th><Th>Assigned</Th><Th>Progress</Th><Th>Status</Th><Th>Updated</Th></tr></thead>
+      <thead><tr><Th>Transaction ID</Th><Th>Service</Th><Th>Assigned</Th><Th>Checklist</Th><Th>Status</Th><Th>Updated</Th></tr></thead>
       <tbody>
         {rows.length === 0 && <Empty cols={6} text={empty} />}
-        {rows.map((t) => (<Tr key={t.id} onClick={() => go('transaction', t.id)} label={`Open transaction ${t.id}`}><Td className="font-mono text-[12.5px] font-medium">{t.id}</Td><Td className="text-mute">{t.type}</Td><Td>{t.staff}</Td><Td><Progress done={progressOf(docs, t.id)} total={8} /></Td><Td><Badge s={t.status} /></Td><Td className="whitespace-nowrap text-mute">{fmtD(t.updated)}</Td></Tr>))}
+        {rows.map((t) => (<Tr key={t.id} onClick={() => go('transaction', t.id)} label={`Open transaction ${t.id}`}><Td className="font-mono text-[12.5px] font-medium">{t.id}</Td><Td className="text-mute">{t.service}</Td><Td>{t.staff}</Td><Td><Progress done={requiredDoneOf(docs, t.id, reqsByService, t.service)} total={requiredTotalOf(reqsByService, t.service)} /></Td><Td><Badge s={t.status} /></Td><Td className="whitespace-nowrap text-mute">{fmtD(t.updated)}</Td></Tr>))}
       </tbody>
     </Table>
   )

@@ -1,9 +1,16 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
-import { STAFF, useApp } from '../store'
-import { Badge, Btn, Field, PageHeader, Panel, Select, Table, Td, Th, Tr, cx, inputCls } from '../ui'
+import { Plus, RotateCcw } from 'lucide-react'
+import { SERVICES, ServiceType, fmtDT, useApp } from '../store'
+import { Badge, Btn, Field, PageHeader, Panel, SearchBox, Segmented, Select, Table, Td, Th, Tr, cx, inputCls } from '../ui'
 
-const SECTIONS = [['profile', 'User Profile'], ['users', 'User Management'], ['requirements', 'Document Requirements'], ['rules', 'Validation Rules'], ['prefs', 'System Preferences']]
+const ALL_SECTIONS = [
+  ['profile', 'User Profile', false],
+  ['users', 'User & Role Management', true],
+  ['requirements', 'Service Document Requirements', true],
+  ['rules', 'Validation Rules', true],
+  ['audit', 'System Audit Trail', true],
+  ['prefs', 'System Preferences', false],
+] as const
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -14,96 +21,175 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   )
 }
 
-export default function Settings() {
-  const { route, go, reqs, setReqs, toast } = useApp()
-  const sec = route.id ?? 'profile'
-  const [profile, setProfile] = useState({ name: 'Ramon Prieto', email: 'ops.manager@primabrokerage.ph', phone: '+63 2 8700 1200' })
-  const [users, setUsers] = useState([
-    { name: 'Ramon Prieto', role: 'Operations Manager', email: 'ops.manager@primabrokerage.ph', on: true },
-    ...STAFF.map((s, i) => ({ name: s, role: i === 0 ? 'Senior Broker' : 'Brokerage Staff', email: s.split(' ')[0].toLowerCase() + '@primabrokerage.ph', on: true })),
-  ])
-  const [rules, setRules] = useState([
-    { n: 'Required fields present', d: 'Flag documents where predefined fields are blank or unreadable.', on: true, sev: 'High' },
-    { n: 'Consignee matches client record', d: 'Compare consignee name against the registered client name.', on: true, sev: 'Medium' },
-    { n: 'Weights and quantities agree', d: 'Compare gross weight and package counts across invoice, packing list and B/L.', on: true, sev: 'High' },
-    { n: 'Dates are consistent', d: 'Flag issue dates that fall after shipment dates.', on: true, sev: 'Medium' },
-    { n: 'Signature or stamp detected', d: 'Flag documents with no detected authorization mark.', on: false, sev: 'Low' },
-  ])
+export default function Settings({ forcedSection }: { forcedSection?: string }) {
+  const {
+    route, go, currentUser, users, setUsers, reqsByService, setServiceReqs,
+    rules, setRules, acts, resetDemoData, toast,
+  } = useApp()
+  const isAdmin = currentUser?.role === 'admin'
+  const sec = forcedSection ?? route.id ?? 'profile'
+
+  const [profile, setProfile] = useState({ name: currentUser?.name ?? 'Ramon Prieto', email: currentUser?.email ?? 'ops.manager@primabrokerage.ph', phone: currentUser?.phone ?? '+63 2 8700 1200' })
+  const [activeSvc, setActiveSvc] = useState<ServiceType>('Customs Brokerage')
+  const [newDocName, setNewDocName] = useState('')
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteRole, setInviteRole] = useState<'employee' | 'admin'>('employee')
+  const [auditQ, setAuditQ] = useState('')
+  const [auditKind, setAuditKind] = useState('')
   const [prefs, setPrefs] = useState({ per: '8', fmt: 'MMM D, YYYY', alerts: true, daily: false, confirm: true })
-  const [role, setRole] = useState('')
-  const save = (m: string) => toast(m + ' saved')
+
+  const visibleSections = ALL_SECTIONS.filter(([, , adminOnly]) => !adminOnly || isAdmin)
+  const svcReqs = reqsByService[activeSvc] ?? []
+  const filteredActs = acts.filter(
+    (a) =>
+      (!auditQ || (a.text + a.by + a.txnId).toLowerCase().includes(auditQ.toLowerCase())) &&
+      (!auditKind || (a.entityType ?? 'Transaction') === auditKind)
+  )
 
   return (
     <>
-      <PageHeader title="Settings" sub="Manage your profile, brokerage staff access, document checklists, and validation rules." />
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto lg:flex-col">
-          {SECTIONS.map(([id, l]) => (
-            <button key={id} type="button" aria-current={sec === id ? 'page' : undefined} onClick={() => go('settings', id)}
-              className={cx('min-h-10 whitespace-nowrap rounded-md border-l-2 px-3 py-2 text-left text-[13.5px] transition-colors', sec === id ? 'border-gold bg-panel font-semibold text-fg shadow-xs' : 'border-transparent text-mute hover:bg-soft hover:text-fg')}>{l}</button>
-          ))}
-        </nav>
-        <div className="max-w-3xl">
+      <PageHeader
+        title={sec === 'audit' ? 'System Audit Trail' : 'Settings & Configuration'}
+        sub={sec === 'audit' ? 'Chronological log of all service requests, document submissions, reviews, account changes, and configurations.' : 'Manage your profile, role permissions, per-service document requirements, and validation rules.'}
+        actions={isAdmin ? <Btn size="sm" onClick={resetDemoData}><RotateCcw className="size-3.5" />Reset Demo Data</Btn> : undefined}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+        {!forcedSection && (
+          <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto lg:flex-col">
+            {visibleSections.map(([id, l]) => (
+              <button key={id} type="button" aria-current={sec === id ? 'page' : undefined} onClick={() => go('settings', id)}
+                className={cx('min-h-10 whitespace-nowrap rounded-md border-l-2 px-3 py-2 text-left text-[13.5px] transition-colors', sec === id ? 'border-gold bg-panel font-semibold text-fg shadow-xs' : 'border-transparent text-mute hover:bg-soft hover:text-fg')}>{l}</button>
+            ))}
+          </nav>
+        )}
+
+        <div className={forcedSection ? 'lg:col-span-2' : 'max-w-4xl'}>
           {sec === 'profile' && (
-            <Panel title="User Profile" sub="Account details shown on reviews and activity logs." actions={<Badge s="Active" />}>
+            <Panel title="User Profile" sub="Account details shown on reviews and audit logs." actions={<Badge s="Active" label={currentUser?.role.toUpperCase()} />}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Full name"><input className={inputCls} value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></Field>
-                <Field label="Role"><input className={inputCls} disabled value="Operations Manager" /></Field>
+                <Field label="Assigned Role"><input className={inputCls} disabled value={currentUser?.title ?? 'Operations Manager'} /></Field>
                 <Field label="Email"><input className={inputCls} value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></Field>
                 <Field label="Phone"><input className={inputCls} value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} /></Field>
               </div>
               <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
-                <Btn variant="primary" onClick={() => save('Profile')}>Save Profile</Btn>
-                <Btn onClick={() => toast('Password reset link sent (simulated)', 'info')}>Change Password</Btn>
+                <Btn variant="primary" onClick={() => {
+                  if (currentUser) setUsers(users.map((u) => (u.id === currentUser.id ? { ...u, name: profile.name, email: profile.email, phone: profile.phone } : u)))
+                  toast('Profile saved')
+                }}>Save Profile</Btn>
               </div>
             </Panel>
           )}
-          {sec === 'users' && (
-            <Panel title="User Management" sub="Manage brokerage staff roles and active access." flush actions={<span className="text-[12px] text-mute">Operations Manager only</span>}>
-              <Table caption="Brokerage staff accounts">
-                <thead><tr><Th>Name</Th><Th>Email</Th><Th>Role</Th><Th>Active</Th></tr></thead>
+
+          {sec === 'users' && isAdmin && (
+            <Panel title="User & Role Management" sub="Manage Administrator, Brokerage Employee, and Client Portal accounts." flush>
+              <Table caption="System user accounts">
+                <thead><tr><Th>Name &amp; Title</Th><Th>Email</Th><Th>Role</Th><Th>Active</Th></tr></thead>
                 <tbody>
-                  {users.map((u, i) => (
-                    <Tr key={u.name}>
-                      <Td className="font-medium">{u.name}</Td>
+                  {users.map((u) => (
+                    <Tr key={u.id}>
+                      <Td><div className="font-medium text-fg">{u.name}</div><div className="text-[11.5px] text-mute">{u.title}</div></Td>
                       <Td className="text-mute">{u.email}</Td>
-                      <Td>{i === 0 ? u.role : <Select className="!w-40" aria-label={`Role for ${u.name}`} value={u.role} onChange={(v) => { setUsers(users.map((x, j) => (j === i ? { ...x, role: v } : x))); toast(`${u.name} is now ${v}`) }} options={['Senior Broker', 'Brokerage Staff', 'Viewer']} />}</Td>
-                      <Td>{i === 0 ? <Badge s="Active" /> : <Toggle label={'Toggle ' + u.name} on={u.on} onChange={(v) => { setUsers(users.map((x, j) => (j === i ? { ...x, on: v } : x))); toast(`${u.name} ${v ? 'activated' : 'deactivated'}`, 'info') }} />}</Td>
+                      <Td>
+                        {u.id === currentUser?.id ? (
+                          <Badge s="Approved" label={u.role.toUpperCase()} />
+                        ) : (
+                          <Select className="!w-36" aria-label={`Role for ${u.name}`} value={u.role} onChange={(v) => { setUsers(users.map((x) => (x.id === u.id ? { ...x, role: v as any } : x))); toast(`${u.name} role updated to ${v}`) }} options={['admin', 'employee', 'client']} />
+                        )}
+                      </Td>
+                      <Td>{u.id === currentUser?.id ? <Badge s="Active" /> : <Toggle label={'Toggle ' + u.name} on={u.on} onChange={(v) => { setUsers(users.map((x) => (x.id === u.id ? { ...x, on: v } : x))); toast(`${u.name} ${v ? 'activated' : 'deactivated'}`, 'info') }} />}</Td>
                     </Tr>
                   ))}
                 </tbody>
               </Table>
               <div className="flex flex-wrap gap-2 border-t border-line bg-soft/40 p-4">
-                <input aria-label="New user email" className={inputCls + ' max-w-64'} placeholder="name@primabrokerage.ph" value={role} onChange={(e) => setRole(e.target.value)} />
-                <Btn variant="primary" onClick={() => { if (!/^\S+@\S+\.\S+$/.test(role)) return toast('Enter a valid email address', 'bad'); setUsers([...users, { name: role.split('@')[0], email: role, role: 'Brokerage Staff', on: true }]); setRole(''); toast('Invitation sent (simulated)') }}><Plus className="size-4" aria-hidden="true" />Invite User</Btn>
+                <input aria-label="New employee email" className={inputCls + ' max-w-64'} placeholder="staff@primabrokerage.ph" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
+                <Select className="!w-36" aria-label="New account role" value={inviteRole} onChange={(v) => setInviteRole(v as any)} options={['employee', 'admin']} />
+                <Btn variant="primary" onClick={() => {
+                  if (!/^\S+@\S+\.\S+$/.test(inviteEmail)) return toast('Enter a valid email address', 'bad')
+                  const name = inviteEmail.split('@')[0]
+                  setUsers([...users, { id: 'U-' + Date.now(), name, email: inviteEmail, password: 'password123', phone: '', role: inviteRole, title: inviteRole === 'admin' ? 'Administrator' : 'Brokerage Employee', on: true }])
+                  setInviteEmail('')
+                  toast(`Account created for ${inviteEmail} (default password: password123)`)
+                }}><Plus className="size-4" aria-hidden="true" />Add Staff Account</Btn>
               </div>
             </Panel>
           )}
-          {sec === 'requirements' && (
-            <Panel title="Document Requirements" sub="Illustrative checklist shown in each transaction." flush actions={<Btn size="sm" variant="primary" onClick={() => save('Document requirements')}>Save Checklist</Btn>}>
+
+          {sec === 'requirements' && isAdmin && (
+            <Panel title="Per-Service Document Requirements" sub="Configure required and optional documents independently for each of the four brokerage services." flush>
+              <Segmented
+                label="Select brokerage service"
+                value={activeSvc}
+                onChange={(v) => setActiveSvc(v as ServiceType)}
+                options={SERVICES.map((s) => ({ v: s, l: s, n: (reqsByService[s] ?? []).filter((r) => r.required).length }))}
+              />
               <ul className="divide-y divide-line">
-                {reqs.map((r, i) => (
+                {svcReqs.map((r, i) => (
                   <li key={r.type} className="flex items-center justify-between px-4 py-3">
                     <span className="font-medium text-fg">{r.type}</span>
-                    <span className="flex items-center gap-3 text-[12.5px] text-mute">{r.required ? 'Required' : 'Optional'}<Toggle label={r.type + ' required'} on={r.required} onChange={(v) => setReqs(reqs.map((x, j) => (j === i ? { ...x, required: v } : x)))} /></span>
+                    <span className="flex items-center gap-3 text-[12.5px] text-mute">
+                      {r.required ? 'Required' : 'Optional'}
+                      <Toggle label={`${activeSvc} ${r.type} required`} on={r.required} onChange={(v) => {
+                        setServiceReqs(activeSvc, svcReqs.map((x, j) => (j === i ? { ...x, required: v } : x)))
+                        toast(`Updated ${r.type} for ${activeSvc}`)
+                      }} />
+                    </span>
                   </li>
                 ))}
               </ul>
+              <div className="flex flex-wrap gap-2 border-t border-line bg-soft/40 p-4">
+                <input aria-label="New document requirement name" className={inputCls + ' max-w-xs'} placeholder={`Add requirement for ${activeSvc}...`} value={newDocName} onChange={(e) => setNewDocName(e.target.value)} />
+                <Btn variant="primary" onClick={() => {
+                  const clean = newDocName.trim()
+                  if (!clean) return
+                  if (svcReqs.some((r) => r.type.toLowerCase() === clean.toLowerCase())) return toast('Document requirement already exists for this service', 'bad')
+                  setServiceReqs(activeSvc, [...svcReqs, { type: clean, required: true }])
+                  setNewDocName('')
+                  toast(`Added "${clean}" to ${activeSvc}`)
+                }}><Plus className="size-4" />Add Document Type</Btn>
+              </div>
             </Panel>
           )}
-          {sec === 'rules' && (
-            <Panel title="Validation Rules" sub="Configure predefined automated checks and severity levels." flush actions={<Btn size="sm" variant="primary" onClick={() => save('Validation rules')}>Save Rules</Btn>}>
+
+          {sec === 'rules' && isAdmin && (
+            <Panel title="Automated Validation Rules" sub="Active completeness and technical rules evaluated automatically upon document submission." flush>
               <ul className="divide-y divide-line">
                 {rules.map((r, i) => (
                   <li key={r.n} className="flex flex-wrap items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1"><div className="font-medium text-fg">{r.n}</div><div className="text-[12px] text-mute">{r.d}</div></div>
-                    <Select className="!w-28" value={r.sev} onChange={(v) => setRules(rules.map((x, j) => (j === i ? { ...x, sev: v } : x)))} options={['High', 'Medium', 'Low']} aria-label={`Severity for ${r.n}`} />
-                    <Toggle label={r.n} on={r.on} onChange={(v) => setRules(rules.map((x, j) => (j === i ? { ...x, on: v } : x)))} />
+                    <Select className="!w-28" value={r.sev} onChange={(v) => { setRules(rules.map((x, j) => (j === i ? { ...x, sev: v as any } : x))); toast('Rule severity saved') }} options={['High', 'Medium', 'Low']} aria-label={`Severity for ${r.n}`} />
+                    <Toggle label={r.n} on={r.on} onChange={(v) => { setRules(rules.map((x, j) => (j === i ? { ...x, on: v } : x))); toast('Validation rule updated') }} />
                   </li>
                 ))}
               </ul>
             </Panel>
           )}
+
+          {sec === 'audit' && isAdmin && (
+            <Panel title="System Audit Trail" sub="Immutable-style log of service requests, uploads, validations, deficiency notices, account logins, and configurations." flush>
+              <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
+                <SearchBox className="w-72" value={auditQ} onChange={setAuditQ} placeholder="Search activity, actor, or ID" />
+                <Select className="!w-48" value={auditKind} onChange={setAuditKind} placeholder="All entity types" options={['Transaction', 'Document', 'Client', 'Account', 'Configuration']} aria-label="Filter by entity type" />
+              </div>
+              <Table caption="System audit trail">
+                <thead><tr><Th>Timestamp</Th><Th>Actor (Role)</Th><Th>Entity</Th><Th>Reference</Th><Th>Activity Description</Th></tr></thead>
+                <tbody>
+                  {filteredActs.slice(0, 40).map((a) => (
+                    <Tr key={a.id}>
+                      <Td className="whitespace-nowrap text-[12px] text-mute">{fmtDT(a.ts)}</Td>
+                      <Td><div className="font-medium text-fg">{a.by}</div><div className="text-[11px] uppercase text-mute">{a.actorRole ?? 'staff'}</div></Td>
+                      <Td><Badge s="Draft" label={a.entityType ?? 'Transaction'} /></Td>
+                      <Td className="font-mono text-[12px]">{a.txnId}</Td>
+                      <Td className="text-[12.5px]">{a.text}</Td>
+                    </Tr>
+                  ))}
+                </tbody>
+              </Table>
+            </Panel>
+          )}
+
           {sec === 'prefs' && (
             <Panel title="System Preferences" sub="Customize table density, dates, and notification defaults.">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -115,7 +201,7 @@ export default function Settings() {
                   <div key={k} className="flex items-center justify-between py-3"><span className="text-[13px] text-fg">{l}</span><Toggle label={l} on={prefs[k]} onChange={(v) => setPrefs({ ...prefs, [k]: v })} /></div>
                 ))}
               </div>
-              <Btn variant="primary" className="mt-5" onClick={() => save('Preferences')}>Save Preferences</Btn>
+              <Btn variant="primary" className="mt-5" onClick={() => toast('Preferences saved')}>Save Preferences</Btn>
             </Panel>
           )}
         </div>

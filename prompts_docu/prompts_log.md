@@ -1272,3 +1272,38 @@ A running record of every prompt used on this project and what it changed.
 - Updated `README.md` with full project overview, live Cloudflare demo link, key modules, tech stack, directory structure, setup/build/deploy commands, and license reference.
 - Created `LICENSE` with the MIT License.
 - Committed and pushed `README.md`, `LICENSE`, and `prompts_docu/prompts_log.md` to `origin/main` on GitHub.
+
+
+## 29. System Gap Analysis & Multi-Service Implementation
+**Prompt:** Full System Gap Analysis & Feature Audit against the Thesis/Capstone specification (*Client-Integrated Multi-Service Brokerage Management System with Automated Document Validation and Transaction Monitoring*), followed by implementation approval.
+
+**What changed:**
+- **Gap Analysis Artifact:** Created `system_gap_analysis.md` covering all 11 audit sections, 6 verification classifications, 4-service gaps, database schema, security gaps, and roadmap.
+- **Database Schema (`db/schema.sql`):** Created normalized 9-table relational SQL schema (`clients`, `users`, `services`, `service_doc_requirements`, `transactions`, `transaction_status_history`, `documents`, `notifications`, `audit_logs`).
+- **Binary File Store (`src/fileStore.ts`):** Added IndexedDB persistence so uploaded PDFs/images/files are genuinely stored, previewed (`src/viewer.tsx`), and downloaded (`Documents.tsx`, `ClientPortal.tsx`).
+- **Multi-Service Store & Persistence (`src/store.tsx`):** Added `localStorage` persistence, authentication/RBAC (`client`, `employee`, `admin`), all 4 brokerage services (`Customs Brokerage`, `Logistics and Trucking`, `Tariff Classification`, `Importer Accreditation`), per-service configurable checklists, automatic completeness + format + 25 MB size validation on upload, timestamp-driven pending-duration monitoring (`pendingInfo`), persistent notifications, and system-wide audit logging.
+- **Authentication & Client Portal (`src/pages/Auth.tsx`, `src/portal/ClientPortal.tsx`, `src/App.tsx`):** Added Sign In / Client Registration, role-based routing, strict client data isolation (`clientId`), 4-service request intake, deficiency response upload, and tracking timelines.
+- **Internal Operations Modules (`Overview.tsx`, `Transactions.tsx`, `TransactionDetail.tsx`, `Reports.tsx`, `Settings.tsx`, `Clients.tsx`, `ui.tsx`):** Added consolidated 4-service KPIs/filters, service-specific processing panels (Customs stages, Logistics delivery milestones, Tariff HS/AHTN result recording, Accreditation outcome), pending-duration indicators, per-service checklist configuration, and Admin Audit Trail.
+
+
+## 30. Fix Overview "Needs Attention" table overflow and empty space
+**Prompt:** "pls fix this table in the overview tab" (with screenshot showing horizontal scrollbar clipping and empty white space beneath the table)
+
+**What changed:** `src/pages/Overview.tsx`.
+- Added `items-start` and `minmax(0,1fr)_320px` to the 2-column Overview grid so the table panel no longer stretches with empty white space at the bottom.
+- Combined `Status` and `Pending Duration` into one clean stacked column and removed the forced `720px` minimum width on that table so all columns fit cleanly with zero horizontal scrollbar or text clipping.
+
+
+## 31. Compact 4-column horizontal strip for Transactions by Brokerage Service
+**Prompt:** "on the overview tab "Transactions by Brokerage Service" can you ppls adjust it so that i becomes a not so consuming sppace table, it gives a balcnk sapce which looks bad"
+
+**What changed:** `src/pages/Overview.tsx`.
+- Moved **Transactions by Brokerage Service** out of the right sidebar into a compact 4-column horizontal bar above the Needs Attention / Latest Activity grid, balancing both columns' heights and eliminating the blank vertical space.
+
+
+## 32. Redeploy to Cloudflare Workers and push multi-service updates to GitHub
+**Prompt:** "redeploy in cloudflare and push the updates to github"
+
+**What changed:**
+- Built `dist/` (`npx vite build`) and redeployed to Cloudflare Workers (`npx cf deploy dist`).
+- Committed `db/schema.sql`, `src/`, and `prompts_docu/prompts_log.md` and pushed to `origin/main` on GitHub (`https://github.com/crisiculusosea-create/prima_brok`).

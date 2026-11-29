@@ -1,45 +1,48 @@
 import { useState } from 'react'
-import { ArrowRight, Plus, UploadCloud } from 'lucide-react'
-import { Doc, TODAY, dayAdd, fmtD, fmtDT, progressOf, useApp } from '../store'
-import { Badge, Btn, Cell2, Empty, PageHeader, Panel, Progress, Select, Stats, Table, Td, Th, Tr } from '../ui'
+import { ArrowRight, Clock, Plus, UploadCloud } from 'lucide-react'
+import { Doc, SERVICES, TODAY, dayAdd, fmtD, fmtDT, pendingInfo, requiredDoneOf, requiredTotalOf, useApp } from '../store'
+import { Badge, Btn, Cell2, Empty, PageHeader, Panel, Progress, Select, Stats, Table, Td, Th, Tr, cx } from '../ui'
 
 const PERIODS: Record<string, number> = { 'Last 7 days': 7, 'Last 30 days': 30, 'Last 90 days': 90 }
 
 export default function Overview() {
-  const { txns, docs, acts, clientName, go } = useApp()
+  const { txns, docs, acts, reqsByService, clientName, go } = useApp()
   const [period, setPeriod] = useState('Last 30 days')
   const since = dayAdd(TODAY, -PERIODS[period])
-  const active = txns.filter((t) => t.status !== 'Closed')
-  const pending = docs.filter((d) => d.review === 'Submitted' || d.review === 'Needs Review')
-  const incomplete = txns.filter((t) => t.status === 'Incomplete')
-  const ready = txns.filter((t) => t.status === 'Validated')
+  const active = txns.filter((t) => t.status !== 'Closed' && t.status !== 'Completed')
+  const awaitingClient = active.filter((t) => pendingInfo(t).waitingOn === 'client')
+  const awaitingEmployee = active.filter((t) => pendingInfo(t).waitingOn === 'employee')
+  const pendingDocs = docs.filter((d) => d.review === 'Submitted' || d.review === 'Needs Review')
+  const completed = txns.filter((t) => t.status === 'Completed' || t.status === 'Closed' || t.status === 'Validated')
 
-  const attention = txns
-    .filter((t) => ['Incomplete', 'Under Review', 'Document Collection'].includes(t.status))
+  const attention = active
     .map((t) => {
       const ds = docs.filter((d) => d.txnId === t.id)
-      const bad: Doc | undefined = ds.find((d) => d.review === 'Rejected' || d.validation === 'Failed') ?? ds.find((d) => d.validation === 'Needs Review')
-      const missing = 8 - ds.length
-      const issue = bad ? `${bad.type}: ${bad.issues[0]?.desc ?? 'requires correction'}` : missing > 0 ? `${missing} required document${missing > 1 ? 's' : ''} not yet submitted` : 'Awaiting reviewer decision'
-      return { t, bad, issue, rank: bad?.validation === 'Failed' ? 0 : bad ? 1 : missing > 0 ? 2 : 3 }
+      const bad: Doc | undefined = ds.find((d) => d.review === 'Rejected' || d.review === 'Correction Requested' || d.validation === 'Failed') ?? ds.find((d) => d.validation === 'Needs Review')
+      const reqTotal = requiredTotalOf(reqsByService, t.service)
+      const reqDone = requiredDoneOf(docs, t.id, reqsByService, t.service)
+      const missing = Math.max(0, reqTotal - reqDone)
+      const p = pendingInfo(t)
+      const issue = bad ? `${bad.type}: ${bad.issues[0]?.desc ?? 'deficiency issued — awaiting client correction'}` : missing > 0 ? `${missing} required ${t.service} document${missing > 1 ? 's' : ''} missing` : `Awaiting employee ${t.status === 'Processing' ? 'processing' : 'review'}`
+      return { t, bad, issue, p, rank: bad?.validation === 'Failed' ? 0 : p.isDelayed ? 1 : bad ? 2 : missing > 0 ? 3 : 4 }
     })
-    .sort((a, b) => a.rank - b.rank || (a.t.updated < b.t.updated ? 1 : -1))
+    .sort((a, b) => a.rank - b.rank || b.p.hours - a.p.hours)
     .slice(0, 6)
 
   const recent = txns.filter((t) => t.updated.slice(0, 10) >= since).sort((a, b) => (a.updated < b.updated ? 1 : -1)).slice(0, 6)
-  const sum = {
-    Validated: docs.filter((d) => d.review === 'Approved').length,
-    'Under Review': docs.filter((d) => d.review === 'Submitted' || d.review === 'Needs Review').length,
-    Incomplete: docs.filter((d) => d.review === 'Rejected' || d.review === 'Correction Requested').length + txns.filter((t) => !['Draft', 'Closed'].includes(t.status)).reduce((a, t) => a + Math.max(0, 8 - progressOf(docs, t.id)), 0),
-  }
-  const totalDocs = Object.values(sum).reduce((a, b) => a + b, 0) || 1
-  const bar: Record<string, string> = { Validated: 'bg-ok', 'Under Review': 'bg-info', Incomplete: 'bg-warn' }
+
+  const serviceCounts = SERVICES.map((s) => ({
+    service: s,
+    total: txns.filter((t) => t.service === s).length,
+    open: active.filter((t) => t.service === s).length,
+    completed: txns.filter((t) => t.service === s && (t.status === 'Completed' || t.status === 'Closed')).length,
+  }))
 
   return (
     <>
       <PageHeader
         title="Overview"
-        sub="Operational priorities, pending reviews, and active importation progress."
+        sub="Consolidated operations monitoring across Customs Brokerage, Logistics & Trucking, Tariff Classification, and Importer Accreditation."
         actions={
           <>
             <label className="flex items-center gap-2 text-[12.5px] text-mute">
@@ -53,74 +56,82 @@ export default function Overview() {
       />
 
       <Stats
-        intro={{ eyebrow: 'Operations Summary', title: 'Brokerage Status', text: 'Live snapshot of active shipments, pending checks, and open document issues.' }}
+        intro={{ eyebrow: 'Consolidated Operations', title: '4-Service Status', text: 'Live pending-duration and queue tracking distinguishing client vs. employee actions.' }}
         items={[
-          { label: 'Active Transactions', value: active.length, note: `${txns.filter((t) => t.created >= since).length} opened in period` },
-          { label: 'Awaiting Review', value: pending.length, note: 'documents pending decision', tone: 'text-info' },
-          { label: 'Incomplete', value: incomplete.length, note: 'transactions with issues', tone: 'text-warn' },
-          { label: 'Ready to Process', value: ready.length, note: 'validated, not yet closed', tone: 'text-ok' },
+          { label: 'Active Transactions', value: active.length, note: `${awaitingClient.length} client · ${awaitingEmployee.length} staff` },
+          { label: 'Awaiting Client Compliance', value: awaitingClient.length, note: 'missing or deficient docs', tone: 'text-warn' },
+          { label: 'Awaiting Employee Action', value: awaitingEmployee.length, note: `${pendingDocs.length} docs pending review`, tone: 'text-info' },
+          { label: 'Completed / Validated', value: completed.length, note: `${txns.length} total across 4 services`, tone: 'text-ok' },
         ]}
       />
 
-      <div className="mb-6 grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {serviceCounts.map((s) => (
+          <button
+            key={s.service}
+            type="button"
+            onClick={() => go('transactions')}
+            className="flex items-center justify-between gap-3 rounded-lg border border-line bg-panel px-4 py-3 text-left transition-colors hover:border-gold"
+          >
+            <div className="min-w-0">
+              <div className="truncate text-[12.5px] font-semibold text-fg">{s.service}</div>
+              <div className="mt-0.5 text-[11.5px] text-mute">{s.open} active · {s.completed} done</div>
+            </div>
+            <span className="shrink-0 rounded-md bg-soft px-2.5 py-1 text-[14px] font-semibold tabular-nums text-fg">{s.total}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mb-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Panel
-          title="Needs Attention"
-          sub="Priority transactions with failed checks, review flags, or missing documents."
+          title="Transactions Requiring Attention & Pending Duration"
+          sub="Tracks exact time elapsed in current status and whether Client or Employee action is awaited."
           flush
+          className="min-w-0"
           actions={<Btn size="sm" variant="ghost" onClick={() => go('validation')}>Validation queue<ArrowRight className="size-3.5" aria-hidden="true" /></Btn>}
         >
-          <Table caption="Transactions needing immediate attention">
-            <thead>
-              <tr><Th>Transaction &amp; Client</Th><Th>Priority Issue</Th><Th>Status</Th><Th>Updated</Th><Th className="text-right">Action</Th></tr>
-            </thead>
-            <tbody>
-              {attention.length === 0 && <Empty cols={5} text="No transactions currently need attention." />}
-              {attention.map(({ t, bad, issue }) => (
-                <Tr key={t.id} onClick={() => go('transaction', t.id)} label={`Open transaction ${t.id}`}>
-                  <Td><Cell2 top={t.id} bottom={clientName(t.clientId)} mono /></Td>
-                  <Td className="max-w-[320px]"><span className="line-clamp-2 text-[12.5px] text-fg">{issue}</span></Td>
-                  <Td><Badge s={t.status} /></Td>
-                  <Td className="whitespace-nowrap text-mute">{fmtD(t.updated)}</Td>
-                  <Td className="text-right">
-                    <Btn size="sm" variant={bad ? 'primary' : 'secondary'} onClick={(e) => { e.stopPropagation(); bad ? go('validation', bad.id) : go('transaction', t.id) }}>
-                      {bad ? 'Review' : 'Open'}
-                    </Btn>
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[13px] [&_tbody_tr:last-child_td]:border-b-0">
+              <caption className="sr-only">Transactions needing immediate attention</caption>
+              <thead>
+                <tr><Th>Transaction &amp; Service</Th><Th>Priority Issue</Th><Th>Status &amp; Pending</Th><Th className="text-right">Action</Th></tr>
+              </thead>
+              <tbody>
+                {attention.length === 0 && <Empty cols={4} text="No transactions currently need attention." />}
+                {attention.map(({ t, bad, issue, p }) => (
+                  <Tr key={t.id} onClick={() => go('transaction', t.id)} label={`Open transaction ${t.id}`}>
+                    <Td className="max-w-[210px]"><Cell2 top={t.id} bottom={`${clientName(t.clientId)} · ${t.service}`} mono /></Td>
+                    <Td className="max-w-[240px]"><span className="line-clamp-2 text-[12.5px] text-fg">{issue}</span></Td>
+                    <Td className="whitespace-nowrap">
+                      <Badge s={t.status} />
+                      <div className={cx('mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium', p.waitingOn === 'client' ? 'bg-amber-50 text-warn' : 'bg-sky-50 text-info')}>
+                        <Clock className="size-3" />{p.label} · {p.waitingOn === 'client' ? 'Client' : 'Staff'}
+                      </div>
+                    </Td>
+                    <Td className="text-right">
+                      <Btn size="sm" variant={bad ? 'primary' : 'secondary'} onClick={(e) => { e.stopPropagation(); bad ? go('validation', bad.id) : go('transaction', t.id) }}>
+                        {bad ? 'Review' : 'Open'}
+                      </Btn>
+                    </Td>
+                  </Tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Panel>
 
-        <div className="space-y-6">
-          <Panel title="Documentation Status" sub="Breakdown across open transactions.">
-            <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-neutral-200" role="img" aria-label={`Validated ${sum.Validated}, Under Review ${sum['Under Review']}, Incomplete ${sum.Incomplete}`}>
-              {Object.entries(sum).map(([k, v]) => <div key={k} className={bar[k]} style={{ width: `${(v / totalDocs) * 100}%` }} />)}
-            </div>
-            <ul className="space-y-2">
-              {Object.entries(sum).map(([k, v]) => (
-                <li key={k} className="flex items-center justify-between text-[13px]">
-                  <span className="flex items-center gap-2"><span className={`size-2.5 rounded-sm ${bar[k]}`} aria-hidden="true" />{k}</span>
-                  <span className="font-medium tabular-nums text-fg">{v} <span className="font-normal text-mute">{k === 'Incomplete' ? 'items' : 'docs'}</span></span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 border-t border-line pt-2.5 text-[12px] text-mute">Incomplete counts rejected documents and unsubmitted required documents on open transactions.</p>
-          </Panel>
-
-          <Panel title="Latest Activity" flush>
-            <ul className="divide-y divide-line">
-              {acts.slice(0, 5).map((a) => (
-                <li key={a.id} className="px-4 py-2.5">
-                  <div className="text-[13px] text-fg">{a.text}</div>
-                  <div className="mt-0.5 text-[12px] text-mute">
-                    <button type="button" className="font-mono font-medium text-fg hover:underline" onClick={() => go('transaction', a.txnId)}>{a.txnId}</button> · {fmtDT(a.ts)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </div>
+        <Panel title="Latest Activity" flush>
+          <ul className="divide-y divide-line">
+            {acts.slice(0, 6).map((a) => (
+              <li key={a.id} className="px-4 py-2.5">
+                <div className="text-[13px] text-fg">{a.text}</div>
+                <div className="mt-0.5 text-[12px] text-mute">
+                  <button type="button" className="font-mono font-medium text-fg hover:underline" onClick={() => a.txnId.includes('-2026-') && go('transaction', a.txnId)}>{a.txnId}</button> · {fmtDT(a.ts)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       </div>
 
       <Panel
@@ -130,19 +141,23 @@ export default function Overview() {
         actions={<Btn size="sm" variant="ghost" onClick={() => go('transactions')}>View all transactions<ArrowRight className="size-3.5" aria-hidden="true" /></Btn>}
       >
         <Table caption="Recent transactions">
-          <thead><tr><Th>Transaction &amp; Client</Th><Th>Assigned Staff</Th><Th>Document Progress</Th><Th>Status</Th><Th>Updated</Th><Th className="text-right">Action</Th></tr></thead>
+          <thead><tr><Th>Transaction &amp; Service</Th><Th>Client</Th><Th>Assigned Staff</Th><Th>Required Checklist</Th><Th>Status</Th><Th>Pending Duration</Th><Th className="text-right">Action</Th></tr></thead>
           <tbody>
-            {recent.length === 0 && <Empty cols={6} text="No transactions updated in this period." />}
-            {recent.map((t) => (
-              <Tr key={t.id} onClick={() => go('transaction', t.id)} label={`Open transaction ${t.id}`}>
-                <Td><Cell2 top={t.id} bottom={clientName(t.clientId)} mono /></Td>
-                <Td>{t.staff}</Td>
-                <Td><Progress done={progressOf(docs, t.id)} total={8} /></Td>
-                <Td><Badge s={t.status} /></Td>
-                <Td className="whitespace-nowrap text-mute">{fmtD(t.updated)}</Td>
-                <Td className="text-right"><Btn size="sm" onClick={(e) => { e.stopPropagation(); go('transaction', t.id) }}>Open</Btn></Td>
-              </Tr>
-            ))}
+            {recent.length === 0 && <Empty cols={7} text="No transactions updated in this period." />}
+            {recent.map((t) => {
+              const p = pendingInfo(t)
+              return (
+                <Tr key={t.id} onClick={() => go('transaction', t.id)} label={`Open transaction ${t.id}`}>
+                  <Td><Cell2 top={t.id} bottom={t.service} mono /></Td>
+                  <Td>{clientName(t.clientId)}</Td>
+                  <Td>{t.staff}</Td>
+                  <Td><Progress done={requiredDoneOf(docs, t.id, reqsByService, t.service)} total={requiredTotalOf(reqsByService, t.service)} /></Td>
+                  <Td><Badge s={t.status} /></Td>
+                  <Td className="whitespace-nowrap text-[12px] text-mute">{p.label} · {p.partyLabel}</Td>
+                  <Td className="text-right"><Btn size="sm" onClick={(e) => { e.stopPropagation(); go('transaction', t.id) }}>Open</Btn></Td>
+                </Tr>
+              )
+            })}
           </tbody>
         </Table>
       </Panel>
